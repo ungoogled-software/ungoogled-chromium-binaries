@@ -2,5 +2,6 @@
 
 Navigation: $ungoog{current_path}
 
+$ungoog{archive_notice}
 $ungoog{versions_list}
 $ungoog{directory_list}

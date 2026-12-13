@@ -60,6 +60,7 @@ _PLATFORMS = _CONFIG / pathlib.Path("platforms")
 _RELEASES = pathlib.Path("releases")
 _DISPLAY_NAME = pathlib.Path("display_name")
 _INSTALL_INFO = pathlib.Path("install_info")
+_EXTERNAL_RELEASES = pathlib.Path("external_releases")
 
 # For printing out info and Markdown
 _INDENTATION = "    "
@@ -141,6 +142,13 @@ class PlatformDirectory:
         self.install_info = None
         if (dir_path / _INSTALL_INFO).exists():
             self.install_info = (dir_path / _INSTALL_INFO).read_text().strip()
+
+        # Markdown link to where current releases are published, if not here.
+        # Applies to all subdirectories unless they specify their own.
+        self.external_releases = parent.external_releases if parent else None
+        if (dir_path / _EXTERNAL_RELEASES).exists():
+            self.external_releases = (
+                dir_path / _EXTERNAL_RELEASES).read_text().strip()
 
         for config_path in sorted(
                 self._real_path.glob("*.ini"),
@@ -247,6 +255,9 @@ def _write_frontpage_index(root_dir):
         download_markdown += "**[{}]({})**".format(
             " ".join(_get_display_names(node)), _get_node_weburl(node))
         download_markdown += "|"
+        if node.external_releases:
+            download_markdown += "See {}\n".format(node.external_releases)
+            continue
         current_version = node.latest_version
         if not current_version:
             raise ValueError("Node has no latest version: {}".format(
@@ -260,6 +271,14 @@ def _write_frontpage_index(root_dir):
         content = PageFileStringTemplate(
             input_file.read()).substitute(**page_subs)
     _write_output_file(target_path, content)
+
+
+def _get_archive_notice(directory_node):
+    if not directory_node.external_releases:
+        return ""
+    return ("**NOTE: The binaries listed here are outdated and kept for "
+            "archival purposes only. For current versions, see {}.**\n").format(
+                directory_node.external_releases)
 
 
 def _write_directory_index(directory_node):
@@ -290,6 +309,7 @@ def _write_directory_index(directory_node):
 
     page_subs = dict(
         current_path=" / ".join(markdown_urls),
+        archive_notice=_get_archive_notice(directory_node),
         versions_list=versions_list_markdown,
         directory_list=directory_list_markdown)
     with _INDEX_DIRECTORY.open() as input_file:
@@ -360,6 +380,7 @@ def _write_version_page(version_node):
         version=version_node.version,
         display_name=" ".join(_get_display_names(version_node)),
         current_path=" / ".join(markdown_urls),
+        archive_notice=_get_archive_notice(version_node.parent),
         author=github_author_markdown,
         publication_time=publication_time_markdown,
         install_info=install_info,
