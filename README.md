@@ -39,7 +39,7 @@ Steps to publish a new binary. An example of these steps is in the next section.
 
 Notes:
 
-* If a platform's current binaries are published elsewhere, add an `external_releases` file containing a Markdown link to them in the platform's directory under `config/platforms`. The front page will show that link instead of the latest version, and the existing versions will be marked as archived. See `config/platforms/macos` for an example.
+* If a platform's current binaries are published elsewhere, add an `external_releases` file containing a Markdown link to them in the platform's directory under `config/platforms`. The front page will show that link instead of the latest version, and the existing versions will be marked as archived. For example, the file in `config/platforms/macos` applies to both `macos/arm64` and `macos/x86_64`.
 * `submit_github_binary.py` is currently restricted to generating INI files with URLs to binaries in GitHub releases. If binaries are uploaded elsewhere, then the INI must be created by other means.
 * Additional changes can be made to the website configuration before step 5 as necessary.
 

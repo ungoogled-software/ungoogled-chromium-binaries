@@ -143,8 +143,6 @@ class PlatformDirectory:
         if (dir_path / _INSTALL_INFO).exists():
             self.install_info = (dir_path / _INSTALL_INFO).read_text().strip()
 
-        # Markdown link to where current releases are published, if not here.
-        # Applies to all subdirectories unless they specify their own.
         self.external_releases = parent.external_releases if parent else None
         if (dir_path / _EXTERNAL_RELEASES).exists():
             self.external_releases = (
